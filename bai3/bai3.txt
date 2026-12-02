@@ -1,0 +1,67 @@
+1. Trên máy cá nhân Windows (PowerShell)
+
+Tạo SSH Key
+
+ssh-keygen -t ed25519 -C "deploy-vps"
+
+Kiểm tra SSH Key
+
+dir $env:USERPROFILE.ssh
+
+2. Copy Public Key lên VPS
+
+Thay IP_VPS bằng địa chỉ IP VPS
+
+type $env:USERPROFILE.ssh\id_ed25519.pub | ssh root@IP_VPS "mkdir -p /home/deploy/.ssh && cat >> /home/deploy/.ssh/authorized_keys && chown -R deploy:deploy /home/deploy/.ssh && chmod 700 /home/deploy/.ssh && chmod 600 /home/deploy/.ssh/authorized_keys"
+
+3. Kiểm tra đăng nhập bằng user deploy
+
+ssh -i $env:USERPROFILE.ssh\id_ed25519 deploy@IP_VPS
+
+Kiểm tra user hiện tại
+
+whoami
+
+4. Trên VPS (root)
+
+Sao lưu file cấu hình SSH
+
+cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+
+Mở file cấu hình
+
+nano /etc/ssh/sshd_config
+
+Các dòng cần cấu hình trong file:
+
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+
+5. Kiểm tra cấu hình SSH
+
+Kiểm tra cú pháp
+
+sshd -t
+
+Kiểm tra cấu hình thực tế
+
+sshd -T | grep -E 'permitrootlogin|passwordauthentication|pubkeyauthentication'
+
+6. Khởi động lại SSH
+
+systemctl restart ssh
+
+Kiểm tra trạng thái SSH
+
+systemctl status ssh
+
+7. Kiểm tra đăng nhập sau khi cấu hình
+
+Đăng nhập bằng deploy (PowerShell)
+
+ssh -i $env:USERPROFILE.ssh\id_ed25519 deploy@IP_VPS
+
+Đăng nhập bằng root (PowerShell)
+
+ssh root@IP_VPS
